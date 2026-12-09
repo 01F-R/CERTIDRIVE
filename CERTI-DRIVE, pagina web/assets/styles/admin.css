@@ -1,0 +1,108 @@
+/* ==========================================
+   ADMIN PANEL STYLES
+   ========================================== */
+
+/* Metric Cards */
+.admin-metric-card {
+  background: #ffffff;
+  border: 1px solid #e6e9ef;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  transition: box-shadow 0.25s, transform 0.25s;
+}
+
+.admin-metric-card:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+/* Alert Items */
+.admin-alert-item {
+  animation: admin-fade-in 0.4s ease-out both;
+}
+
+.admin-log-item {
+  animation: admin-fade-in 0.3s ease-out both;
+  padding: 0.75rem 0;
+}
+
+@keyframes admin-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Action Buttons */
+.admin-moderate-btn,
+.admin-dismiss-alert {
+  transition: all 0.2s ease;
+}
+
+.admin-moderate-btn:active,
+.admin-dismiss-alert:active {
+  transform: scale(0.95);
+}
+
+/* Admin Containers */
+#adminMetricsContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+#adminActivityLog,
+#adminSuspiciousPublications {
+  animation: admin-fade-in 0.5s ease-out both;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  #adminMetricsContainer {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  #adminMetricsContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-alert-item {
+    padding: 0.75rem 0;
+  }
+}
+
+/* Admin Navigation Styles */
+.admin-nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  border-radius: 999px;
+  background: #dc3a2e;
+  color: white;
+  margin-left: auto;
+}
+
+/* Admin View Specific */
+.admin-view-container {
+  min-height: 100vh;
+  background: #f5f7fa;
+  padding: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .admin-view-container {
+    padding: 1rem;
+  }
+}

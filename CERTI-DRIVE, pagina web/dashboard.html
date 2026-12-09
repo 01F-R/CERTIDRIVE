@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — CertiDrive</title>
+  <meta name="description" content="Panel de control CertiDrive: consultas vehiculares, alertas de precio, vehículos guardados y recomendaciones con IA." />
+
+  <!-- Tailwind CSS (Play CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <!-- Google Fonts: Geist -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['Geist Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            background: '#ffffff',
+            foreground: '#1c2433',
+            card: '#ffffff',
+            'card-foreground': '#1c2433',
+            border: '#e6e9ef',
+            input: '#e6e9ef',
+            primary: { DEFAULT: '#2563d9', foreground: '#fcfcfd' },
+            secondary: { DEFAULT: '#f1f4f9', foreground: '#374863' },
+            muted: { DEFAULT: '#f1f4f9', foreground: '#6b7488' },
+            accent: { DEFAULT: '#16a36a', foreground: '#fcfdfc' },
+            destructive: { DEFAULT: '#dc3a2e', foreground: '#ffffff' },
+            warn: { DEFAULT: '#d99a1e' },
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="assets/styles/dashboard.css" />
+</head>
+
+<body class="dashboard-body antialiased">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside id="dashSidebar" class="dash-sidebar">
+    <div class="dash-sidebar-header">
+      <a href="index.html" class="flex items-center gap-2">
+        <span class="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+          <i data-lucide="shield-check" class="size-5"></i>
+        </span>
+        <span class="text-lg font-semibold tracking-tight text-white">
+          Certi<span class="text-blue-400">Drive</span>
+        </span>
+      </a>
+    </div>
+
+    <nav class="dash-sidebar-nav">
+      <!-- Principal -->
+      <div class="dash-nav-section">
+        <div class="dash-nav-label">Principal</div>
+        <button id="navDashboard" class="dash-nav-item dash-nav-item--active" onclick="switchView('dashboard')">
+          <i data-lucide="layout-dashboard" class="dash-nav-icon"></i>
+          Dashboard
+        </button>
+        <button id="navConsultar" class="dash-nav-item" onclick="switchView('consultar')">
+          <i data-lucide="search" class="dash-nav-icon"></i>
+          Consultar Vehículo
+        </button>
+        <button id="navTasador" class="dash-nav-item" onclick="switchView('tasador')">
+          <i data-lucide="calculator" class="dash-nav-icon"></i>
+          Tasador IA
+        </button>
+        <button id="navRecomendaciones" class="dash-nav-item" onclick="switchView('recomendaciones')">
+  <i data-lucide="sparkles" class="dash-nav-icon"></i>
+  <span>Recomendaciones IA</span>
+  <span class="dash-nav-badge dash-nav-badge--accent">NEW</span>
+</button>
+      </div>
+
+      <!-- Mi cuenta -->
+      <div class="dash-nav-section">
+        <div class="dash-nav-label">Mi cuenta</div>
+        <button id="navGuardados" class="dash-nav-item" onclick="switchView('guardados')">
+          <i data-lucide="heart" class="dash-nav-icon"></i>
+          Favoritos
+          <span id="navGuardadosBadge" class="dash-nav-badge dash-nav-badge--accent hidden">0</span>
+        </button>
+        <button id="navAlertas" class="dash-nav-item" onclick="switchView('alertas')">
+          <i data-lucide="bell" class="dash-nav-icon"></i>
+          Alertas de Precio
+          <span class="dash-nav-badge">2</span>
+        </button>
+        <button id="navResenias" class="dash-nav-item" onclick="switchView('resenias')">
+          <i data-lucide="star" class="dash-nav-icon"></i>
+          Mis Reseñas
+        </button>
+        <button id="navRecomendaciones" class="dash-nav-item" onclick="switchView('recomendaciones')">
+          <i data-lucide="sparkles" class="dash-nav-icon"></i>
+          Recomendaciones IA
+        </button>
+      </div>
+
+      <!-- Vendedor -->
+      <div class="dash-nav-section">
+        <div class="dash-nav-label">Vendedor</div>
+        <button id="navPublicar" class="dash-nav-item" onclick="switchView('publicar')">
+          <i data-lucide="plus-circle" class="dash-nav-icon"></i>
+          Publicar Vehículo
+        </button>
+        <button id="navMisPublicaciones" class="dash-nav-item" onclick="switchView('misPublicaciones')">
+          <i data-lucide="package" class="dash-nav-icon"></i>
+          Mis Publicaciones
+          <span class="dash-nav-badge dash-nav-badge--accent">1</span>
+        </button>
+      </div>
+
+      <!-- Admin -->
+      <div class="dash-nav-section">
+        <div class="dash-nav-label">Administración</div>
+        <button class="dash-nav-item">
+          <i data-lucide="bar-chart-3" class="dash-nav-icon"></i>
+          Métricas
+        </button>
+        <button class="dash-nav-item">
+          <i data-lucide="alert-triangle" class="dash-nav-icon"></i>
+          Detector de Fraudes
+          <span class="dash-nav-badge">5</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="dash-sidebar-footer">
+      <div class="dash-user-card">
+        <div class="dash-user-avatar">JP</div>
+        <div class="flex-1 min-w-0">
+          <div class="dash-user-name truncate">Juan Pérez</div>
+          <div class="dash-user-role">Comprador · Verificado ✓</div>
+        </div>
+        <i data-lucide="chevron-right" class="size-4 text-white/30 flex-shrink-0"></i>
+      </div>
+      <button id="logoutBtn" class="dash-nav-item mt-1" style="color: rgba(255,255,255,0.4);">
+        <i data-lucide="log-out" class="dash-nav-icon"></i>
+        Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile sidebar overlay -->
+  <div id="sidebarOverlay" class="dash-sidebar-overlay"></div>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <div class="dash-main">
+
+    <!-- ---- Top Bar ---- -->
+    <header class="dash-topbar">
+      <button id="dashMenuBtn" class="dash-mobile-menu-btn">
+        <i data-lucide="menu" class="size-5"></i>
+      </button>
+
+      <div>
+        <h1 class="dash-topbar-title">Dashboard</h1>
+      </div>
+
+      <div class="relative hidden md:flex items-center w-full max-w-xl mx-8">
+        <i data-lucide="search" class="absolute left-3 size-4 text-muted-foreground pointer-events-none"></i>
+        <input type="text" id="topSearchBar" placeholder="Buscar placa, modelo o marca..." class="h-10 w-full pl-10 pr-4 rounded-xl border border-input bg-muted/20 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary text-sm transition-all" onkeydown="if(event.key === 'Enter') { window.buscarVehiculoDesdeTop(this.value); }" />
+      </div>
+
+      <div class="dash-topbar-actions">
+        <div class="relative">
+          <button id="notifBtn" class="dash-icon-btn">
+            <i data-lucide="bell" class="size-5"></i>
+            <span class="dash-notif-dot"></span>
+          </button>
+          <!-- Notifications dropdown -->
+          <div id="notifPanel" class="hidden absolute right-0 top-full mt-2 w-80 bg-white border border-border rounded-xl shadow-lg shadow-black/8 z-50 overflow-hidden">
+            <div class="px-4 py-3 border-b border-border flex items-center justify-between">
+              <span class="text-sm font-semibold text-foreground">Notificaciones</span>
+              <span class="dash-badge dash-badge--red">3 nuevas</span>
+            </div>
+            <div class="max-h-72 overflow-y-auto">
+              <div class="px-4 py-3 bg-primary/[0.03] border-b border-border/60">
+                <div class="flex items-start gap-2.5">
+                  <span class="flex size-8 items-center justify-center rounded-lg bg-accent/10 mt-0.5"><i data-lucide="trending-down" class="size-4 text-accent"></i></span>
+                  <div>
+                    <p class="text-sm text-foreground"><strong>Hyundai Tucson GLS</strong> bajó de precio</p>
+                    <p class="text-xs text-muted-foreground mt-0.5">S/. 89,500 → S/. 85,200 · Hace 12 min</p>
+                  </div>
+                </div>
+              </div>
+              <div class="px-4 py-3 bg-primary/[0.03] border-b border-border/60">
+                <div class="flex items-start gap-2.5">
+                  <span class="flex size-8 items-center justify-center rounded-lg bg-destructive/10 mt-0.5"><i data-lucide="alert-triangle" class="size-4 text-destructive"></i></span>
+                  <div>
+                    <p class="text-sm text-foreground"><strong>Alerta de fraude</strong> detectada</p>
+                    <p class="text-xs text-muted-foreground mt-0.5">Publicación sospechosa en Los Olivos · Hace 28 min</p>
+                  </div>
+                </div>
+              </div>
+              <div class="px-4 py-3 border-b border-border/60">
+                <div class="flex items-start gap-2.5">
+                  <span class="flex size-8 items-center justify-center rounded-lg bg-primary/10 mt-0.5"><i data-lucide="shield-check" class="size-4 text-primary"></i></span>
+                  <div>
+                    <p class="text-sm text-foreground">Tu <strong>identidad</strong> fue verificada</p>
+                    <p class="text-xs text-muted-foreground mt-0.5">DNI validado exitosamente · Hace 2 h</p>
+                  </div>
+                </div>
+              </div>
+              <div class="px-4 py-3">
+                <div class="flex items-start gap-2.5">
+                  <span class="flex size-8 items-center justify-center rounded-lg bg-warn/10 mt-0.5"><i data-lucide="star" class="size-4 text-warn"></i></span>
+                  <div>
+                    <p class="text-sm text-foreground">Recibiste una <strong>reseña</strong> de 5 ★</p>
+                    <p class="text-xs text-muted-foreground mt-0.5">María López calificó tu atención · Hace 1 d</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="px-4 py-2.5 border-t border-border text-center">
+              <button class="text-sm font-medium text-primary hover:underline">Ver todas las notificaciones</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="dash-icon-btn">
+          <i data-lucide="settings" class="size-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ---- Content ---- -->
+     <!-- ========================================== -->
+<!-- VISTA: RECOMENDACIONES IA                  -->
+<!-- ========================================== -->
+<div id="viewRecomendaciones" style="display: none;" class="dash-animate">
+  <div class="mb-6">
+    <h2 class="text-2xl font-bold text-foreground flex items-center gap-2">
+      <i data-lucide="sparkles" class="text-accent size-6"></i> Recomendaciones Premium
+    </h2>
+    <p class="text-muted-foreground mt-1">Vehículos seleccionados inteligentemente según tus preferencias y valor de mercado.</p>
+  </div>
+  
+  <div id="recomendacionesPremiumGrid" class="dash-rec-grid">
+    <!-- Se inyecta vía JS -->
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- VISTA: FICHA TÉCNICA DETALLADA             -->
+<!-- ========================================== -->
+<div id="viewDetalleVehiculo" style="display: none;" class="dash-animate">
+  <button onclick="switchView('consultar')" class="mb-4 text-muted-foreground hover:text-primary flex items-center gap-2 transition-colors font-medium text-sm">
+    <i data-lucide="arrow-left" class="size-4"></i> Volver al catálogo
+  </button>
+
+  <div class="bg-white border border-border rounded-2xl overflow-hidden shadow-sm">
+    <!-- Imagen Cabecera -->
+    <div class="h-64 bg-muted/30 flex items-center justify-center p-6 relative">
+      <img id="detImg" src="" alt="Vehículo" class="max-h-full object-contain drop-shadow-2xl transition-transform hover:scale-105 duration-500">
+      <div id="detBadge" class="absolute top-4 right-4"></div>
+    </div>
+    
+    <!-- Contenido Detalle -->
+    <div class="p-8">
+      <div class="flex justify-between items-start mb-6">
+        <div>
+          <div id="detPlacaAno" class="text-sm font-mono text-muted-foreground mb-1"></div>
+          <h3 id="detName" class="text-3xl font-bold text-foreground"></h3>
+        </div>
+        <div id="detPrice" class="text-3xl font-bold text-primary"></div>
+      </div>
+
+      <!-- Grid de Características -->
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <div class="text-muted-foreground text-xs font-semibold mb-1 uppercase tracking-wider flex items-center gap-1"><i data-lucide="gauge" class="size-3"></i> Kilometraje</div>
+          <div id="detKm" class="font-bold text-foreground text-lg"></div>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <div class="text-muted-foreground text-xs font-semibold mb-1 uppercase tracking-wider flex items-center gap-1"><i data-lucide="zap" class="size-3"></i> Vel. Máxima</div>
+          <div id="detSpeed" class="font-bold text-foreground text-lg"></div>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <div class="text-muted-foreground text-xs font-semibold mb-1 uppercase tracking-wider flex items-center gap-1"><i data-lucide="settings-2" class="size-3"></i> Motor</div>
+          <div id="detEngine" class="font-bold text-foreground text-lg"></div>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <div class="text-muted-foreground text-xs font-semibold mb-1 uppercase tracking-wider flex items-center gap-1"><i data-lucide="users" class="size-3"></i> Historial</div>
+          <div id="detOwners" class="font-bold text-foreground text-lg"></div>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 md:col-span-2">
+          <div class="text-muted-foreground text-xs font-semibold mb-1 uppercase tracking-wider flex items-center gap-1"><i data-lucide="wrench" class="size-3"></i> Estado Mecánico</div>
+          <div id="detMaintStatus" class="font-bold text-accent text-sm flex items-center gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Call to Action -->
+      <button id="detBtnTasacion" class="w-full h-14 rounded-xl bg-primary text-primary-foreground font-bold flex items-center justify-center gap-2 text-lg hover:bg-primary/90 transition-all shadow-lg shadow-primary/25 active:scale-[0.98]">
+        <i data-lucide="calculator" class="size-6"></i>
+        Proceder a Tasación con IA
+      </button>
+    </div>
+  </div>
+</div>
+    <div id="viewDashboard" class="dash-content">
+
+      <!-- STATS ROW -->
+      <div class="dash-stats-grid">
+        <div class="dash-stat-card dash-animate dash-animate-delay-1">
+          <div class="dash-stat-header">
+            <div class="dash-stat-icon bg-primary/10">
+              <i data-lucide="file-search" class="size-5 text-primary"></i>
+            </div>
+            <span class="dash-stat-trend dash-stat-trend--up">
+              <i data-lucide="trending-up" class="size-3.5"></i> +18%
+            </span>
+          </div>
+          <div>
+            <div class="dash-stat-value" data-counter="47">0</div>
+            <div class="dash-stat-label">Consultas realizadas</div>
+          </div>
+        </div>
+
+          <!-- Stat 2 -->
+          <div class="dash-stat-card dash-animate dash-animate-delay-2">
+            <div class="dash-stat-header">
+              <div class="dash-stat-icon bg-accent/10">
+                <i data-lucide="heart" class="size-5 text-accent"></i>
+              </div>
+              <span class="dash-stat-trend dash-stat-trend--up">
+                <i data-lucide="trending-up" class="size-3.5"></i> +3
+              </span>
+            </div>
+            <div>
+              <div id="statFavoritosCounter" class="dash-stat-value" data-counter="0">0</div>
+              <div class="dash-stat-label">Vehículos favoritos</div>
+            </div>
+          </div>
+
+        <div class="dash-stat-card dash-animate dash-animate-delay-3">
+          <div class="dash-stat-header">
+            <div class="dash-stat-icon bg-warn/10">
+              <i data-lucide="bell-ring" class="size-5 text-warn"></i>
+            </div>
+            <span class="dash-stat-trend dash-stat-trend--down">
+              <i data-lucide="trending-down" class="size-3.5"></i> -S/.4,300
+            </span>
+          </div>
+          <div>
+            <div class="dash-stat-value" data-counter="2">0</div>
+            <div class="dash-stat-label">Alertas de precio activas</div>
+          </div>
+        </div>
+
+        <div class="dash-stat-card dash-animate dash-animate-delay-4">
+          <div class="dash-stat-header">
+            <div class="dash-stat-icon bg-destructive/10">
+              <i data-lucide="shield-alert" class="size-5 text-destructive"></i>
+            </div>
+            <span class="dash-badge dash-badge--red">
+              <i data-lucide="alert-triangle" class="size-3"></i> Activa
+            </span>
+          </div>
+          <div>
+            <div class="dash-stat-value" data-counter="5">0</div>
+            <div class="dash-stat-label">Fraudes detectados hoy</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 2: Activity + Profile -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-4">
+        <!-- Activity chart -->
+        <div class="dash-section lg:col-span-2 dash-animate" style="animation-delay:0.25s">
+          <div class="dash-section-header">
+            <h2 class="dash-section-title">
+              <i data-lucide="activity" class="size-4 text-primary"></i>
+              Actividad Semanal
+            </h2>
+            <div class="dash-tabs">
+              <button class="dash-tab-btn dash-tab-btn--active">Consultas</button>
+              <button class="dash-tab-btn">Tasaciones</button>
+            </div>
+          </div>
+          <div class="dash-section-body">
+            <div class="dash-chart-bars">
+              <div class="dash-chart-bar-group">
+                <div class="dash-chart-bar bg-primary/20 hover:bg-primary/30" data-height="45%" style="height:0"></div>
+                <span class="dash-chart-label">Lun</span>
+              </div>
+              <div class="dash-chart-bar-group">
+                <div class="dash-chart-bar bg-primary/20 hover:bg-primary/30" data-height="72%" style="height:0"></div>
+                <span class="dash-chart-label">Mar</span>
+              </div>
+              <div class="dash-chart-bar-group">
+                <div class="dash-chart-bar bg-primary/20 hover:bg-primary/30" data-height="58%" style="height:0"></div>
+                <span class="dash-chart-label">Mié</span>
+              </div>
+              <div class="dash-chart-bar-group">
+                <div class="dash-chart-bar bg-primary/20 hover:bg-primary/30" data-height="90%" style="height:0"></div>
+                <span class="dash-chart-label">Jue</span>
+              </div>
+              <div class="dash-chart-bar-group">
+                <div class="dash-chart-bar bg-primary/30 hover:bg-primary/40" data-height="100%" style="height:0"></div>
+                <span class="dash-chart-label">Vie</span>
+              </div>
+              <div class="dash-chart-bar-group">
+                <div class="dash-chart-bar bg-primary hover:bg-primary/90" data-height="65%" style="height:0"></div>
+                <span class="dash-chart-label font-semibold text-primary">Hoy</span>
+              </div>
+              <div class="dash-chart-bar-group">
+                <div class="dash-chart-bar bg-muted" data-height="15%" style="height:0"></div>
+                <span class="dash-chart-label">Dom</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between mt-4 pt-3 border-t border-border">
+              <div class="flex items-center gap-4">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-primary/30"></span>
+                  <span class="text-xs text-muted-foreground">Consultas vehiculares</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-primary"></span>
+                  <span class="text-xs text-muted-foreground">Hoy</span>
+                </div>
+              </div>
+              <span class="text-xs font-medium text-muted-foreground">Total: 47 consultas</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile card -->
+        <div class="dash-section dash-animate" style="animation-delay:0.3s">
+          <div class="dash-section-header">
+            <h2 class="dash-section-title">
+              <i data-lucide="user-circle" class="size-4 text-primary"></i>
+              Mi Perfil
+            </h2>
+            <button class="text-xs font-medium text-primary hover:underline">Editar</button>
+          </div>
+          <div class="dash-section-body flex flex-col items-center text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-2xl font-bold text-white">JP</div>
+            <h3 class="mt-3 text-base font-semibold text-foreground">Juan Pérez García</h3>
+            <div class="dash-verified-badge mt-1.5">
+              <i data-lucide="badge-check" class="size-3.5"></i>
+              DNI Verificado
+            </div>
+            <p class="text-xs text-muted-foreground mt-1">juan.perez@email.com</p>
+
+            <div class="w-full mt-5 grid grid-cols-2 gap-3">
+              <div class="rounded-xl bg-muted/60 p-3">
+                <p class="text-xl font-bold text-foreground">4.9</p>
+                <p class="text-xs text-muted-foreground mt-0.5">Reputación</p>
+              </div>
+              <div class="rounded-xl bg-muted/60 p-3">
+                <p class="text-xl font-bold text-foreground">37</p>
+                <p class="text-xs text-muted-foreground mt-0.5">Reseñas</p>
+              </div>
+            </div>
+
+            <div class="w-full mt-4 text-left space-y-2.5">
+              <div class="flex items-center gap-2 text-sm">
+                <i data-lucide="shield-check" class="size-4 text-accent"></i>
+                <span class="text-muted-foreground">Identidad verificada</span>
+                <i data-lucide="check-circle-2" class="size-3.5 text-accent ml-auto"></i>
+              </div>
+              <div class="flex items-center gap-2 text-sm">
+                <i data-lucide="mail" class="size-4 text-accent"></i>
+                <span class="text-muted-foreground">Email verificado</span>
+                <i data-lucide="check-circle-2" class="size-3.5 text-accent ml-auto"></i>
+              </div>
+              <div class="flex items-center gap-2 text-sm">
+                <i data-lucide="smartphone" class="size-4 text-accent"></i>
+                <span class="text-muted-foreground">Teléfono verificado</span>
+                <i data-lucide="check-circle-2" class="size-3.5 text-accent ml-auto"></i>
+              </div>
+              <div class="flex items-center gap-2 text-sm">
+                <i data-lucide="lock" class="size-4 text-primary"></i>
+                <span class="text-muted-foreground">Cifrado AES-256</span>
+                <i data-lucide="check-circle-2" class="size-3.5 text-accent ml-auto"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 3: Recent Searches Table -->
+      <div class="dash-section mt-4 dash-animate" style="animation-delay:0.35s">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">
+            <i data-lucide="history" class="size-4 text-primary"></i>
+            Historial de Consultas Recientes
+          </h2>
+          <button class="text-xs font-medium text-primary hover:underline">Ver todo</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>Placa</th>
+                <th>Vehículo</th>
+                <th>Estado Legal</th>
+                <th>Siniestros</th>
+                <th>Deudas</th>
+                <th>Resultado IA</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="font-mono font-semibold tracking-wider text-foreground">ABC-123</span></td>
+                <td>
+                  <div class="flex items-center gap-2.5">
+                    <img src="assets/image/sedan-gray.png" class="w-10 h-7 rounded object-cover bg-muted" alt="" />
+                    <div>
+                      <div class="font-medium text-foreground">Toyota Corolla XEI</div>
+                      <div class="text-xs text-muted-foreground">2021 · 58,000 km</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="dash-badge dash-badge--green"><i data-lucide="check-circle-2" class="size-3"></i> Limpio</span></td>
+                <td><span class="dash-badge dash-badge--yellow"><i data-lucide="alert-triangle" class="size-3"></i> 1 leve</span></td>
+                <td><span class="dash-badge dash-badge--green"><i data-lucide="check-circle-2" class="size-3"></i> S/. 0</span></td>
+                <td><span class="dash-badge dash-badge--green"><i data-lucide="shield-check" class="size-3"></i> Apto</span></td>
+                <td class="text-sm text-muted-foreground">Hoy, 11:42</td>
+              </tr>
+              <tr>
+                <td><span class="font-mono font-semibold tracking-wider text-foreground">D2K-859</span></td>
+                <td>
+                  <div class="flex items-center gap-2.5">
+                    <img src="assets/image/suv-white.png" class="w-10 h-7 rounded object-cover bg-muted" alt="" />
+                    <div>
+                      <div class="font-medium text-foreground">Hyundai Tucson GLS</div>
+                      <div class="text-xs text-muted-foreground">2022 · 41,200 km</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="dash-badge dash-badge--green"><i data-lucide="check-circle-2" class="size-3"></i> Limpio</span></td>
+                <td><span class="dash-badge dash-badge--green"><i data-lucide="check-circle-2" class="size-3"></i> 0</span></td>
+                <td><span class="dash-badge dash-badge--green"><i data-lucide="check-circle-2" class="size-3"></i> S/. 0</span></td>
+                <td><span class="dash-badge dash-badge--green"><i data-lucide="shield-check" class="size-3"></i> Apto</span></td>
+                <td class="text-sm text-muted-foreground">Hoy, 10:15</td>
+              </tr>
+              <tr>
+                <td><span class="font-mono font-semibold tracking-wider text-foreground">F7M-412</span></td>
+                <td>
+                  <div class="flex items-center gap-2.5">
+                    <img src="assets/image/hatchback-red.png" class="w-10 h-7 rounded object-cover bg-muted" alt="" />
+                    <div>
+                      <div class="font-medium text-foreground">Kia Rio Hatchback</div>
+                      <div class="text-xs text-muted-foreground">2020 · 33,000 km</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="dash-badge dash-badge--red"><i data-lucide="alert-triangle" class="size-3"></i> Alerta</span></td>
+                <td><span class="dash-badge dash-badge--red"><i data-lucide="alert-triangle" class="size-3"></i> 2</span></td>
+                <td><span class="dash-badge dash-badge--yellow"><i data-lucide="alert-triangle" class="size-3"></i> S/. 1,450</span></td>
+                <td><span class="dash-badge dash-badge--red"><i data-lucide="shield-alert" class="size-3"></i> Riesgo</span></td>
+                <td class="text-sm text-muted-foreground">Ayer, 16:30</td>
+              </tr>
+              <tr>
+                <td><span class="font-mono font-semibold tracking-wider text-foreground">B3N-206</span></td>
+                <td>
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-7 rounded bg-muted flex items-center justify-center"><i data-lucide="car-front" class="size-4 text-muted-foreground"></i></div>
+                    <div>
+                      <div class="font-medium text-foreground">Nissan Sentra V16</div>
+                      <div class="text-xs text-muted-foreground">2019 · 72,500 km</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="dash-badge dash-badge--green"><i data-lucide="check-circle-2" class="size-3"></i> Limpio</span></td>
+                <td><span class="dash-badge dash-badge--green"><i data-lucide="check-circle-2" class="size-3"></i> 0</span></td>
+                <td><span class="dash-badge dash-badge--green"><i data-lucide="check-circle-2" class="size-3"></i> S/. 0</span></td>
+                <td><span class="dash-badge dash-badge--green"><i data-lucide="shield-check" class="size-3"></i> Apto</span></td>
+                <td class="text-sm text-muted-foreground">23/06/2026</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ROW 4: Favoritos en el Home -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mt-4">
+        <!-- Favoritos -->
+        <div class="dash-section lg:col-span-3 dash-animate" style="animation-delay:0.4s" id="homeFavoritosSection" style="display: none;">
+          <div class="dash-section-header">
+            <h2 class="dash-section-title">
+              <i data-lucide="heart" class="size-4 text-destructive"></i>
+              Vehículos Favoritos
+            </h2>
+            <span class="text-xs text-muted-foreground" id="homeFavoritosCount">0 vehículos</span>
+          </div>
+          <div class="dash-section-body">
+            <div class="dash-vehicle-grid" id="homeFavoritosGrid">
+              <!-- Se llena dinámicamente -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Price alerts -->
+        <div class="dash-section lg:col-span-2 dash-animate" style="animation-delay:0.45s">
+          <div class="dash-section-header">
+            <h2 class="dash-section-title">
+              <i data-lucide="bell-ring" class="size-4 text-warn"></i>
+              Alertas de Precio
+            </h2>
+            <span class="dash-badge dash-badge--red">2 activas</span>
+          </div>
+          <div class="dash-section-body p-0">
+            <div class="px-4">
+              <div class="dash-alert-item">
+                <div class="dash-alert-dot bg-accent/10">
+                  <i data-lucide="trending-down" class="size-4 text-accent"></i>
+                </div>
+                <div class="flex-1">
+                  <p class="dash-alert-text"><strong>Hyundai Tucson GLS</strong> bajó de <span class="line-through text-muted-foreground">S/. 89,500</span> a <span class="text-accent font-semibold">S/. 85,200</span></p>
+                  <p class="dash-alert-time">Hace 12 minutos</p>
+                </div>
+              </div>
+              <div class="dash-alert-item">
+                <div class="dash-alert-dot bg-primary/10">
+                  <i data-lucide="bell" class="size-4 text-primary"></i>
+                </div>
+                <div class="flex-1">
+                  <p class="dash-alert-text">Vigilando <strong>Toyota Corolla XEI</strong> — te notificaremos si baja de S/. 65,000</p>
+                  <p class="dash-alert-time">Activa desde hace 3 días</p>
+                </div>
+              </div>
+              <div class="dash-alert-item">
+                <div class="dash-alert-dot bg-warn/10">
+                  <i data-lucide="clock" class="size-4 text-warn"></i>
+                </div>
+                <div class="flex-1">
+                  <p class="dash-alert-text"><strong>Nissan Sentra V16</strong> — sin cambios de precio en los últimos 7 días</p>
+                  <p class="dash-alert-time">Última revisión: Hoy</p>
+                </div>
+              </div>
+            </div>
+            <div class="px-4 py-3 border-t border-border bg-muted/30">
+              <button class="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted">
+                <i data-lucide="plus" class="size-4"></i>
+                Crear nueva alerta
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 5: Recommendations -->
+      <div class="dash-section mt-4 dash-animate" style="animation-delay:0.5s">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">
+            <i data-lucide="sparkles" class="size-4 text-primary"></i>
+            Recomendaciones para Ti
+            <span class="dash-badge dash-badge--blue">IA</span>
+          </h2>
+          <p class="text-xs text-muted-foreground">Basadas en tu presupuesto y preferencias</p>
+        </div>
+        <div class="dash-section-body">
+          <div class="dash-rec-grid" id="homeRecomendacionesGrid">
+            <!-- Renderizado dinámicamente -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 6: Fraud detector (Admin HU08/HU09) -->
+      <div class="dash-section mt-4 dash-animate" style="animation-delay:0.55s">
+        <div class="dash-section-header">
+          <h2 class="dash-section-title">
+            <i data-lucide="shield-alert" class="size-4 text-destructive"></i>
+            Detector de Fraudes — Panel Admin
+            <span class="dash-badge dash-badge--red">5 alertas</span>
+          </h2>
+          <div class="dash-tabs">
+            <button class="dash-tab-btn dash-tab-btn--active">Pendientes</button>
+            <button class="dash-tab-btn">Resueltas</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th>Publicación</th>
+                <th>Motivo</th>
+                <th>Riesgo</th>
+                <th>Detectado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="flex items-center gap-2.5">
+                    <img src="assets/image/hatchback-red.png" class="w-10 h-7 rounded object-cover bg-muted" alt="" />
+                    <div>
+                      <div class="font-medium text-foreground">Kia Rio Hatchback</div>
+                      <div class="text-xs text-muted-foreground">S/. 31,000 · Los Olivos</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-sm">Precio 42% bajo mercado</td>
+                <td><span class="dash-badge dash-badge--red"><i data-lucide="alert-triangle" class="size-3"></i> Alto</span></td>
+                <td class="text-sm text-muted-foreground">Hace 28 min</td>
+                <td>
+                  <div class="flex gap-1.5">
+                    <button class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors">
+                      <i data-lucide="ban" class="size-3"></i> Suspender
+                    </button>
+                    <button class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md bg-muted text-muted-foreground hover:bg-muted/80 transition-colors">
+                      <i data-lucide="eye" class="size-3"></i> Revisar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-7 rounded bg-muted flex items-center justify-center"><i data-lucide="car-front" class="size-4 text-muted-foreground"></i></div>
+                    <div>
+                      <div class="font-medium text-foreground">Toyota Hilux SR5</div>
+                      <div class="text-xs text-muted-foreground">S/. 45,000 · Callao</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-sm">Identidad vendedor no verificable</td>
+                <td><span class="dash-badge dash-badge--red"><i data-lucide="alert-triangle" class="size-3"></i> Alto</span></td>
+                <td class="text-sm text-muted-foreground">Hace 1 h</td>
+                <td>
+                  <div class="flex gap-1.5">
+                    <button class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors">
+                      <i data-lucide="ban" class="size-3"></i> Suspender
+                    </button>
+                    <button class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md bg-muted text-muted-foreground hover:bg-muted/80 transition-colors">
+                      <i data-lucide="eye" class="size-3"></i> Revisar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-7 rounded bg-muted flex items-center justify-center"><i data-lucide="car-front" class="size-4 text-muted-foreground"></i></div>
+                    <div>
+                      <div class="font-medium text-foreground">Hyundai Accent GL</div>
+                      <div class="text-xs text-muted-foreground">S/. 22,000 · Comas</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="text-sm">Fotos duplicadas de otra publicación</td>
+                <td><span class="dash-badge dash-badge--yellow"><i data-lucide="alert-triangle" class="size-3"></i> Medio</span></td>
+                <td class="text-sm text-muted-foreground">Hace 3 h</td>
+                <td>
+                  <div class="flex gap-1.5">
+                    <button class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md bg-warn/10 text-warn hover:bg-warn/20 transition-colors">
+                      <i data-lucide="flag" class="size-3"></i> Marcar
+                    </button>
+                    <button class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md bg-muted text-muted-foreground hover:bg-muted/80 transition-colors">
+                      <i data-lucide="eye" class="size-3"></i> Revisar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="mt-8 pt-5 border-t border-border text-center">
+        <p class="text-xs text-muted-foreground">
+          © 2026 CertiDrive. Demo académica. Datos simulados con fines demostrativos. · Datos protegidos con cifrado HTTPS/TLS y AES-256
+        </p>
+      </div>
+
+    </div>
+
+    <!-- ============ TASADOR IA VIEW ============ -->
+    <div id="viewTasador" class="dash-content" style="display: none;">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-foreground">Tasador IA Profesional</h2>
+        <p class="text-muted-foreground mt-1">Calcula el precio de compra exacto y la fiabilidad mediante modelos referenciales y parámetros de mercado en tiempo real. Ingresa la matrícula para ver su historial de accidentes y mantenimientos.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Formulario -->
+        <div class="lg:col-span-1 bg-white border border-border rounded-2xl p-5 shadow-sm">
+          <form id="tasadorForm" class="space-y-4" onsubmit="event.preventDefault(); calculateAppraisal();">
+            <div>
+              <label class="block text-sm font-semibold mb-1">Matrícula (Placa)</label>
+              <input type="text" id="tasPlate" class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" placeholder="Ej. ABC-123" required />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Año de Fabricación</label>
+              <input type="number" id="tasYear" class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50" placeholder="Ej. 2018" min="1990" max="2026" required />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Historial de Uso</label>
+              <select id="tasHistory" class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
+                <option value="particular">Uso Particular</option>
+                <option value="taxi">Taxi / Remisse</option>
+                <option value="empresa">Flota de Empresa</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Registro de Mantenimientos</label>
+              <select id="tasMaint" class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50">
+                <option value="completo">Completo en concesionario</option>
+                <option value="parcial">Parcial / Taller independiente</option>
+                <option value="nulo">Sin registro verificable</option>
+              </select>
+            </div>
+            <button type="submit" id="tasSubmitBtn" class="w-full mt-6 bg-primary text-primary-foreground h-11 rounded-xl font-semibold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors">
+              <i data-lucide="calculator" class="size-5"></i>
+              <span id="tasSubmitText">Tasar con IA</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Resultados -->
+        <div class="lg:col-span-2 relative">
+          <!-- Empty State -->
+          <div id="tasEmpty" class="h-full bg-muted/30 border border-border rounded-2xl border-dashed flex flex-col items-center justify-center p-8 text-center text-muted-foreground min-h-[400px]">
+            <i data-lucide="bot" class="size-12 mb-3 text-border"></i>
+            <p>Ingresa los datos del vehículo para generar<br>una tasación impulsada por IA.</p>
+          </div>
+
+          <!-- Loading State -->
+          <div id="tasLoading" style="display: none;" class="absolute inset-0 bg-white/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center rounded-2xl">
+            <i data-lucide="loader-circle" class="size-10 animate-spin text-primary"></i>
+            <p class="mt-4 font-semibold text-foreground">Analizando modelos referenciales y mercado...</p>
+          </div>
+
+          <!-- Result State -->
+          <div id="tasResult" style="display: none;" class="bg-white border border-border rounded-2xl p-6 shadow-sm h-full flex flex-col">
+            <div class="flex items-center gap-4 mb-6 pb-6 border-b border-border">
+              <div class="size-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <i data-lucide="check-circle-2" class="size-6"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-xl text-foreground">Resultado de Tasación</h3>
+                <p class="text-sm text-muted-foreground" id="tasResPlate">Vehículo: --</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+              <div class="bg-muted/50 rounded-xl p-5">
+                <p class="text-sm text-muted-foreground mb-1">Costo Aproximado de Compra</p>
+                <p class="text-3xl font-bold text-foreground" id="tasResPrice">S/. 0</p>
+              </div>
+              <div class="bg-muted/50 rounded-xl p-5">
+                <p class="text-sm text-muted-foreground mb-1">Fiabilidad de Compra</p>
+                <div class="flex items-baseline gap-2">
+                  <p class="text-3xl font-bold" id="tasResScore" style="color: var(--accent);">95%</p>
+                  <span class="text-xs font-medium px-2 py-0.5 rounded-full" id="tasResLabel">Excelente</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex-1 mt-2">
+              <h4 class="font-semibold mb-4 flex items-center gap-2"><i data-lucide="history" class="size-4 text-muted-foreground"></i> Historial y Eventos Registrados</h4>
+              <ul class="space-y-4" id="tasResHistory">
+                <!-- Se llenará dinámicamente -->
+              </ul>
+              <h4 class="font-semibold mb-4 mt-6 flex items-center gap-2"><i data-lucide="network" class="size-4 text-muted-foreground"></i> Análisis de Modelos Referenciales</h4>
+              <ul class="space-y-4" id="tasResDetails">
+                <!-- Se llenará dinámicamente -->
+              </ul>
+            </div>
+            
+            <button class="mt-8 w-full rounded-xl bg-muted text-foreground py-3 font-semibold hover:bg-border transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="file-down" class="size-5"></i> Descargar Informe Completo (PDF)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CONSULTAR VEHICULO VIEW ============ -->
+    <div id="viewConsultar" class="dash-content" style="display: none;">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-foreground">Consultar Vehículo</h2>
+        <p class="text-muted-foreground mt-1">Busca cualquier vehículo por placa o explora nuestra base de autos verificados.</p>
+      </div>
+
+      <!-- Búsqueda -->
+      <div class="bg-white border border-border rounded-2xl p-5 shadow-sm mb-8 flex gap-4">
+        <input type="text" id="consultarSearch" class="flex-1 h-11 rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Ingresa la placa (Ej. ABC-123)" />
+        <button onclick="buscarVehiculoEnConsultar()" class="bg-primary text-primary-foreground h-11 px-6 rounded-xl font-semibold flex items-center justify-center gap-2 hover:bg-primary/90">
+          <i data-lucide="search" class="size-5"></i>
+          <span>Buscar</span>
+        </button>
+      </div>
+
+      <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+        <i data-lucide="car" class="size-5 text-muted-foreground"></i>
+        Directorio de Vehículos (Verificados y Alertas)
+      </h3>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="consultarGrid">
+        <!-- Renderizado desde dashboard.js -->
+      </div>
+    </div>
+
+    <!-- ============ GUARDADOS VIEW ============ -->
+    <div id="viewGuardados" class="dash-content" style="display: none;">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-foreground">Vehículos Favoritos</h2>
+        <p class="text-muted-foreground mt-1">Aquí se encuentran los vehículos que has marcado como favoritos.</p>
+      </div>
+
+      <div id="guardadosEmpty" class="h-64 bg-muted/30 border border-border rounded-2xl border-dashed flex flex-col items-center justify-center p-8 text-center text-muted-foreground">
+        <i data-lucide="heart-crack" class="size-12 mb-3 text-border"></i>
+        <p>Aún no has guardado ningún vehículo.<br>Explora la sección de Consultar Vehículo para añadir algunos.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="guardadosGrid" style="display: none;">
+        <!-- Renderizado desde dashboard.js -->
+      </div>
+    </div>
+
+    <!-- ============ ALERTAS DE PRECIO VIEW ============ -->
+    <div id="viewAlertas" class="dash-content" style="display: none;">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-foreground">Alertas de Precio</h2>
+        <p class="text-muted-foreground mt-1">Monitorea en tiempo real los cambios de precio de los vehículos que te interesan.</p>
+      </div>
+
+      <!-- Summary stats -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white border border-border rounded-2xl p-5 shadow-sm flex items-center gap-4">
+          <div class="size-11 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
+            <i data-lucide="trending-down" class="size-5 text-accent"></i>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-foreground">1</div>
+            <div class="text-xs text-muted-foreground">Bajada registrada</div>
+          </div>
+        </div>
+        <div class="bg-white border border-border rounded-2xl p-5 shadow-sm flex items-center gap-4">
+          <div class="size-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+            <i data-lucide="bell" class="size-5 text-primary"></i>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-foreground">2</div>
+            <div class="text-xs text-muted-foreground">Alertas activas</div>
+          </div>
+        </div>
+        <div class="bg-white border border-border rounded-2xl p-5 shadow-sm flex items-center gap-4">
+          <div class="size-11 rounded-xl bg-warn/10 flex items-center justify-center shrink-0">
+            <i data-lucide="clock" class="size-5 text-warn"></i>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-foreground">1</div>
+            <div class="text-xs text-muted-foreground">Sin cambios recientes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert list -->
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h3 class="dash-section-title">
+            <i data-lucide="bell-ring" class="size-4 text-warn"></i>
+            Vehículos Monitoreados
+          </h3>
+          <button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-primary text-white hover:bg-primary/90 transition-colors">
+            <i data-lucide="plus" class="size-3.5"></i> Nueva alerta
+          </button>
+        </div>
+        <div class="dash-section-body p-0">
+          <!-- Alert item 1: price drop -->
+          <div class="flex items-start gap-4 px-5 py-4 border-b border-border hover:bg-muted/30 transition-colors">
+            <div class="size-10 rounded-xl bg-accent/10 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="trending-down" class="size-5 text-accent"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-foreground">Hyundai Tucson GLS 2022</span>
+                <span class="dash-badge dash-badge--green">¡Bajó de precio!</span>
+              </div>
+              <p class="text-sm text-muted-foreground mt-0.5">Precio anterior: <span class="line-through">S/. 89,500</span> &rarr; Precio actual: <span class="text-accent font-bold">S/. 85,200</span> <span class="text-accent">(−S/. 4,300)</span></p>
+              <p class="text-xs text-muted-foreground mt-1">Placa: D2K-859 · Hace 12 minutos · Lima Norte</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-accent/10 text-accent hover:bg-accent/20 transition-colors">
+                <i data-lucide="eye" class="size-3"></i> Ver
+              </button>
+              <button class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-muted text-muted-foreground hover:bg-border transition-colors">
+                <i data-lucide="bell-off" class="size-3"></i> Pausar
+              </button>
+            </div>
+          </div>
+          <!-- Alert item 2: watching -->
+          <div class="flex items-start gap-4 px-5 py-4 border-b border-border hover:bg-muted/30 transition-colors">
+            <div class="size-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="bell" class="size-5 text-primary"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-foreground">Toyota Corolla XEI 2021</span>
+                <span class="dash-badge dash-badge--blue">Vigilando</span>
+              </div>
+              <p class="text-sm text-muted-foreground mt-0.5">Te notificaremos si el precio baja de <span class="font-semibold text-foreground">S/. 65,000</span></p>
+              <p class="text-xs text-muted-foreground mt-1">Placa: ABC-123 · Alerta activa desde hace 3 días</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
+                <i data-lucide="pencil" class="size-3"></i> Editar
+              </button>
+              <button class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-muted text-muted-foreground hover:bg-border transition-colors">
+                <i data-lucide="trash-2" class="size-3"></i> Eliminar
+              </button>
+            </div>
+          </div>
+          <!-- Alert item 3: no change -->
+          <div class="flex items-start gap-4 px-5 py-4 hover:bg-muted/30 transition-colors">
+            <div class="size-10 rounded-xl bg-warn/10 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="clock" class="size-5 text-warn"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-foreground">Nissan Sentra Advance 2019</span>
+                <span class="dash-badge dash-badge--yellow">Sin cambios (7 días)</span>
+              </div>
+              <p class="text-sm text-muted-foreground mt-0.5">Precio actual: <span class="font-semibold text-foreground">S/. 52,000</span> · Tu umbral: S/. 48,000</p>
+              <p class="text-xs text-muted-foreground mt-1">Placa: LMN-321 · Última revisión: hoy a las 08:30</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
+                <i data-lucide="pencil" class="size-3"></i> Editar
+              </button>
+              <button class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-muted text-muted-foreground hover:bg-border transition-colors">
+                <i data-lucide="trash-2" class="size-3"></i> Eliminar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create new alert CTA -->
+      <div class="mt-4 bg-gradient-to-r from-primary/5 to-accent/5 border border-border rounded-2xl p-6 flex items-center justify-between gap-4">
+        <div>
+          <p class="font-semibold text-foreground">¿Buscas otro vehículo?</p>
+          <p class="text-sm text-muted-foreground mt-0.5">Crea una nueva alerta y te avisaremos cuando el precio baje al nivel que prefieras.</p>
+        </div>
+        <button class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white font-semibold text-sm hover:bg-primary/90 transition-colors">
+          <i data-lucide="plus" class="size-4"></i> Crear alerta
+        </button>
+      </div>
+    </div>
+
+    <!-- ============ MIS RESEÑAS VIEW ============ -->
+    <div id="viewResenias" class="dash-content" style="display: none;">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-foreground">Mis Reseñas</h2>
+        <p class="text-muted-foreground mt-1">Reseñas que has recibido y emitido en la plataforma CertiDrive.</p>
+      </div>
+
+      <!-- Reputation summary -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white border border-border rounded-2xl p-6 shadow-sm flex flex-col items-center text-center md:col-span-1">
+          <div class="text-5xl font-extrabold text-foreground mb-1">4.9</div>
+          <div class="flex gap-0.5 text-warn mb-2">
+            <i data-lucide="star" class="size-5 fill-current"></i>
+            <i data-lucide="star" class="size-5 fill-current"></i>
+            <i data-lucide="star" class="size-5 fill-current"></i>
+            <i data-lucide="star" class="size-5 fill-current"></i>
+            <i data-lucide="star" class="size-5 fill-current"></i>
+          </div>
+          <p class="text-sm text-muted-foreground">Promedio de 37 reseñas</p>
+          <div class="dash-verified-badge mt-3">
+            <i data-lucide="badge-check" class="size-3.5"></i> Vendedor Confiable
+          </div>
+        </div>
+        <div class="bg-white border border-border rounded-2xl p-6 shadow-sm md:col-span-2">
+          <p class="text-sm font-semibold text-foreground mb-3">Distribución de calificaciones</p>
+          <div class="space-y-2">
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-muted-foreground w-4 text-right">5</span>
+              <i data-lucide="star" class="size-3 text-warn shrink-0"></i>
+              <div class="flex-1 h-2.5 bg-muted rounded-full overflow-hidden"><div class="h-full bg-warn rounded-full" style="width: 78%"></div></div>
+              <span class="text-xs text-muted-foreground w-6">29</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-muted-foreground w-4 text-right">4</span>
+              <i data-lucide="star" class="size-3 text-warn shrink-0"></i>
+              <div class="flex-1 h-2.5 bg-muted rounded-full overflow-hidden"><div class="h-full bg-warn/70 rounded-full" style="width: 16%"></div></div>
+              <span class="text-xs text-muted-foreground w-6">6</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-muted-foreground w-4 text-right">3</span>
+              <i data-lucide="star" class="size-3 text-warn shrink-0"></i>
+              <div class="flex-1 h-2.5 bg-muted rounded-full overflow-hidden"><div class="h-full bg-warn/40 rounded-full" style="width: 5%"></div></div>
+              <span class="text-xs text-muted-foreground w-6">2</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-muted-foreground w-4 text-right">2</span>
+              <i data-lucide="star" class="size-3 text-muted shrink-0"></i>
+              <div class="flex-1 h-2.5 bg-muted rounded-full overflow-hidden"><div class="h-full bg-muted-foreground/20 rounded-full" style="width: 0%"></div></div>
+              <span class="text-xs text-muted-foreground w-6">0</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-muted-foreground w-4 text-right">1</span>
+              <i data-lucide="star" class="size-3 text-muted shrink-0"></i>
+              <div class="flex-1 h-2.5 bg-muted rounded-full overflow-hidden"><div class="h-full bg-muted-foreground/20 rounded-full" style="width: 0%"></div></div>
+              <span class="text-xs text-muted-foreground w-6">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review list -->
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h3 class="dash-section-title">
+            <i data-lucide="message-square" class="size-4 text-primary"></i>
+            Reseñas Recibidas
+          </h3>
+          <div class="dash-tabs">
+            <button class="dash-tab-btn dash-tab-btn--active">Recibidas</button>
+            <button class="dash-tab-btn">Emitidas</button>
+          </div>
+        </div>
+        <div class="dash-section-body p-0">
+          <!-- Review 1 -->
+          <div class="flex gap-4 px-5 py-4 border-b border-border hover:bg-muted/20 transition-colors">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-bold text-sm shrink-0">ML</div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-foreground text-sm">María López</span>
+                <div class="flex gap-0.5 text-warn">
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                </div>
+                <span class="dash-badge dash-badge--green text-[0.625rem]">Compra verificada</span>
+              </div>
+              <p class="text-sm text-muted-foreground mt-1">"Excelente vendedor, muy honesto y transparente. El Toyota Corolla estaba en perfecto estado tal como se describía. Totalmente recomendado."</p>
+              <p class="text-xs text-muted-foreground mt-1.5">Hace 1 día · Toyota Corolla XEI 2021</p>
+            </div>
+          </div>
+          <!-- Review 2 -->
+          <div class="flex gap-4 px-5 py-4 border-b border-border hover:bg-muted/20 transition-colors">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-accent to-primary/70 flex items-center justify-center text-white font-bold text-sm shrink-0">CR</div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-foreground text-sm">Carlos Ríos</span>
+                <div class="flex gap-0.5 text-warn">
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                </div>
+                <span class="dash-badge dash-badge--green text-[0.625rem]">Compra verificada</span>
+              </div>
+              <p class="text-sm text-muted-foreground mt-1">"Respuesta rápida y proceso de venta muy profesional. Los documentos estaban en orden, sin sorpresas. 100% recomendable."</p>
+              <p class="text-xs text-muted-foreground mt-1.5">Hace 5 días · Nissan Sentra Advance 2019</p>
+            </div>
+          </div>
+          <!-- Review 3 -->
+          <div class="flex gap-4 px-5 py-4 border-b border-border hover:bg-muted/20 transition-colors">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-warn to-destructive/60 flex items-center justify-center text-white font-bold text-sm shrink-0">AP</div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-foreground text-sm">Ana Paredes</span>
+                <div class="flex gap-0.5 text-warn">
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 text-muted"></i>
+                </div>
+              </div>
+              <p class="text-sm text-muted-foreground mt-1">"Buen trato y vehículo en buen estado. El proceso tardó un poco más de lo esperado pero al final todo salió bien."</p>
+              <p class="text-xs text-muted-foreground mt-1.5">Hace 2 semanas · Hyundai Tucson GLS 2022</p>
+            </div>
+          </div>
+          <!-- Review 4 -->
+          <div class="flex gap-4 px-5 py-4 hover:bg-muted/20 transition-colors">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary/80 to-accent/80 flex items-center justify-center text-white font-bold text-sm shrink-0">JV</div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-semibold text-foreground text-sm">Jorge Vega</span>
+                <div class="flex gap-0.5 text-warn">
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                  <i data-lucide="star" class="size-3.5 fill-current"></i>
+                </div>
+                <span class="dash-badge dash-badge--green text-[0.625rem]">Compra verificada</span>
+              </div>
+              <p class="text-sm text-muted-foreground mt-1">"Excelente experiencia, todo muy transparente gracias a CertiDrive. El vendedor fue muy atento y el auto estaba impecable."</p>
+              <p class="text-xs text-muted-foreground mt-1.5">Hace 3 semanas · Kia Rio Hatchback 2015</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PUBLICAR VEHÍCULO VIEW ============ -->
+    <div id="viewPublicar" class="dash-content" style="display: none;">
+      <div class="mb-6">
+        <h2 class="text-2xl font-bold text-foreground">Publicar Vehículo</h2>
+        <p class="text-muted-foreground mt-1">Completa los datos de tu vehículo para publicarlo en CertiDrive. Tu identidad ya está verificada ✓</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Form -->
+        <div class="lg:col-span-2">
+          <form id="publicarForm" class="space-y-5" onsubmit="event.preventDefault(); submitPublicar();">
+            <!-- Section: Basic Info -->
+            <div class="bg-white border border-border rounded-2xl p-6 shadow-sm">
+              <h3 class="font-semibold text-foreground mb-4 flex items-center gap-2">
+                <i data-lucide="car" class="size-4 text-primary"></i> Información del Vehículo
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">Marca <span class="text-destructive">*</span></label>
+                  <select class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all">
+                    <option value="">Seleccionar marca</option>
+                    <option>Toyota</option>
+                    <option>Hyundai</option>
+                    <option>Kia</option>
+                    <option>Nissan</option>
+                    <option>Volkswagen</option>
+                    <option>Chevrolet</option>
+                    <option>Honda</option>
+                    <option>Suzuki</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">Modelo <span class="text-destructive">*</span></label>
+                  <input type="text" placeholder="Ej. Corolla XEI" class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">Año <span class="text-destructive">*</span></label>
+                  <input type="number" placeholder="Ej. 2021" min="1990" max="2026" class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">Placa <span class="text-destructive">*</span></label>
+                  <input type="text" placeholder="Ej. ABC-123" class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary transition-all uppercase" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">Kilometraje <span class="text-destructive">*</span></label>
+                  <input type="text" placeholder="Ej. 45,000 km" class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">Combustible</label>
+                  <select class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all">
+                    <option>Gasolina</option>
+                    <option>Diesel</option>
+                    <option>GLP / Gas Natural</option>
+                    <option>Híbrido</option>
+                    <option>Eléctrico</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">Transmisión</label>
+                  <select class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all">
+                    <option>Automático</option>
+                    <option>Manual</option>
+                    <option>CVT</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">Color</label>
+                  <input type="text" placeholder="Ej. Blanco Perla" class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section: Price & Location -->
+            <div class="bg-white border border-border rounded-2xl p-6 shadow-sm">
+              <h3 class="font-semibold text-foreground mb-4 flex items-center gap-2">
+                <i data-lucide="tag" class="size-4 text-primary"></i> Precio y Ubicación
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">Precio de venta (S/.) <span class="text-destructive">*</span></label>
+                  <input type="text" placeholder="Ej. 68,900" class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">¿Precio negociable?</label>
+                  <select class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all">
+                    <option>Sí, es negociable</option>
+                    <option>No, precio fijo</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-sm font-medium mb-1.5">Distrito / Zona de entrega <span class="text-destructive">*</span></label>
+                  <input type="text" placeholder="Ej. Miraflores, Lima" class="flex h-11 w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section: Description -->
+            <div class="bg-white border border-border rounded-2xl p-6 shadow-sm">
+              <h3 class="font-semibold text-foreground mb-4 flex items-center gap-2">
+                <i data-lucide="file-text" class="size-4 text-primary"></i> Descripción y Extras
+              </h3>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">Descripción del vehículo</label>
+                  <textarea rows="4" placeholder="Describe el estado del vehículo, equipamiento especial, razón de venta..." class="flex w-full rounded-xl border border-input bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all resize-none"></textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium mb-1.5">Fotos del vehículo</label>
+                  <div class="border-2 border-dashed border-border rounded-xl p-8 text-center text-muted-foreground hover:border-primary/40 transition-colors cursor-pointer">
+                    <i data-lucide="image-plus" class="size-8 mx-auto mb-2 text-border"></i>
+                    <p class="text-sm">Arrastra tus fotos aquí o <span class="text-primary font-medium">haz clic para subir</span></p>
+                    <p class="text-xs mt-1">Hasta 10 imágenes · JPG, PNG · Máx. 5 MB c/u</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="publicarSubmitBtn" class="w-full h-12 rounded-xl bg-primary text-white font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">
+              <i data-lucide="send" class="size-5"></i>
+              Publicar Vehículo
+            </button>
+          </form>
+        </div>
+
+        <!-- Tips sidebar -->
+        <div class="space-y-4">
+          <div class="bg-white border border-border rounded-2xl p-5 shadow-sm">
+            <h4 class="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
+              <i data-lucide="lightbulb" class="size-4 text-warn"></i> Consejos para vender más rápido
+            </h4>
+            <ul class="space-y-2.5">
+              <li class="flex gap-2 text-xs text-muted-foreground"><i data-lucide="check-circle-2" class="size-3.5 text-accent mt-0.5 shrink-0"></i> Sube al menos 8 fotos con buena iluminación</li>
+              <li class="flex gap-2 text-xs text-muted-foreground"><i data-lucide="check-circle-2" class="size-3.5 text-accent mt-0.5 shrink-0"></i> Describe todo: equipamiento, estado de llantas, tapicería</li>
+              <li class="flex gap-2 text-xs text-muted-foreground"><i data-lucide="check-circle-2" class="size-3.5 text-accent mt-0.5 shrink-0"></i> Coloca un precio justo según el Tasador IA</li>
+              <li class="flex gap-2 text-xs text-muted-foreground"><i data-lucide="check-circle-2" class="size-3.5 text-accent mt-0.5 shrink-0"></i> Menciona si tienes todos los documentos al día</li>
+            </ul>
+          </div>
+          <div class="bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/20 rounded-2xl p-5">
+            <div class="flex items-center gap-2 mb-2">
+              <i data-lucide="shield-check" class="size-4 text-primary"></i>
+              <span class="text-sm font-semibold text-primary">Tu cuenta está verificada</span>
+            </div>
+            <p class="text-xs text-muted-foreground">Los compradores podrán ver que tu identidad fue validada con DNI, lo que aumenta la confianza y acelera la venta.</p>
+          </div>
+          <div class="bg-white border border-border rounded-2xl p-5 shadow-sm">
+            <h4 class="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
+              <i data-lucide="calculator" class="size-4 text-primary"></i> ¿No sabes el precio?
+            </h4>
+            <p class="text-xs text-muted-foreground mb-3">Usa nuestro Tasador IA para obtener un precio de referencia basado en el mercado actual.</p>
+            <button onclick="switchView('tasador')" class="w-full h-9 rounded-xl bg-primary/10 text-primary text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-primary/20 transition-colors">
+              <i data-lucide="sparkles" class="size-3.5"></i> Ir al Tasador IA
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success toast hidden by default -->
+      <div id="publicarSuccessToast" class="hidden fixed bottom-6 right-6 bg-accent text-white rounded-2xl px-6 py-4 shadow-xl flex items-center gap-3 z-50">
+        <i data-lucide="check-circle-2" class="size-6"></i>
+        <div>
+          <p class="font-semibold">¡Publicación creada!</p>
+          <p class="text-sm opacity-80">Tu vehículo ya está visible en CertiDrive.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MIS PUBLICACIONES VIEW ============ -->
+    <div id="viewMisPublicaciones" class="dash-content" style="display: none;">
+      <div class="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-foreground">Mis Publicaciones</h2>
+          <p class="text-muted-foreground mt-1">Administra los vehículos que tienes publicados en CertiDrive.</p>
+        </div>
+        <button onclick="switchView('publicar')" class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white font-semibold text-sm hover:bg-primary/90 transition-colors shadow-md shadow-primary/20">
+          <i data-lucide="plus" class="size-4"></i> Nueva publicación
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white border border-border rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm text-muted-foreground">Publicaciones activas</span>
+            <span class="dash-badge dash-badge--green">Activa</span>
+          </div>
+          <div class="text-3xl font-bold text-foreground">1</div>
+        </div>
+        <div class="bg-white border border-border rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm text-muted-foreground">Visitas totales</span>
+            <i data-lucide="eye" class="size-4 text-muted-foreground"></i>
+          </div>
+          <div class="text-3xl font-bold text-foreground">148</div>
+        </div>
+        <div class="bg-white border border-border rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-sm text-muted-foreground">Consultas recibidas</span>
+            <i data-lucide="message-circle" class="size-4 text-muted-foreground"></i>
+          </div>
+          <div class="text-3xl font-bold text-foreground">12</div>
+        </div>
+      </div>
+
+      <!-- Active listing card -->
+      <div class="dash-section">
+        <div class="dash-section-header">
+          <h3 class="dash-section-title">
+            <i data-lucide="package" class="size-4 text-primary"></i>
+            Publicaciones Activas
+          </h3>
+        </div>
+        <div class="dash-section-body">
+          <!-- Listing card -->
+          <div class="border border-border rounded-2xl overflow-hidden">
+            <div class="flex flex-col md:flex-row">
+              <!-- Image -->
+              <div class="w-full md:w-56 h-44 md:h-auto bg-muted/40 flex items-center justify-center p-5 shrink-0">
+                <img src="assets/image/sedan-gray.png" alt="Toyota Corolla" class="max-h-full object-contain drop-shadow-md" />
+              </div>
+              <!-- Details -->
+              <div class="flex-1 p-5">
+                <div class="flex items-start justify-between gap-4 flex-wrap">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">
+                      <span class="dash-badge dash-badge--green">Activa</span>
+                      <span class="dash-verified-badge">
+                        <i data-lucide="shield-check" class="size-3"></i> Verificado CertiDrive
+                      </span>
+                    </div>
+                    <h4 class="text-xl font-bold text-foreground">Toyota Corolla XEI 2021</h4>
+                    <p class="text-sm text-muted-foreground mt-0.5">Placa: ABC-123 · 58,000 km · Gasolina · Automático · Miraflores</p>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-2xl font-extrabold text-primary">S/. 68,900</div>
+                    <p class="text-xs text-muted-foreground">Precio negociable</p>
+                  </div>
+                </div>
+
+                <!-- Metrics -->
+                <div class="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-border">
+                  <div class="text-center">
+                    <div class="flex items-center justify-center gap-1 text-muted-foreground mb-0.5">
+                      <i data-lucide="eye" class="size-3.5"></i>
+                      <span class="text-xs">Visitas</span>
+                    </div>
+                    <div class="font-bold text-foreground">148</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="flex items-center justify-center gap-1 text-muted-foreground mb-0.5">
+                      <i data-lucide="heart" class="size-3.5"></i>
+                      <span class="text-xs">Favoritos</span>
+                    </div>
+                    <div class="font-bold text-foreground">23</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="flex items-center justify-center gap-1 text-muted-foreground mb-0.5">
+                      <i data-lucide="message-circle" class="size-3.5"></i>
+                      <span class="text-xs">Consultas</span>
+                    </div>
+                    <div class="font-bold text-foreground">12</div>
+                  </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex gap-2 mt-4 flex-wrap">
+                  <button class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors">
+                    <i data-lucide="pencil" class="size-3"></i> Editar publicación
+                  </button>
+                  <button class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-muted text-muted-foreground hover:bg-border transition-colors">
+                    <i data-lucide="pause-circle" class="size-3"></i> Pausar
+                  </button>
+                  <button class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-accent/10 text-accent hover:bg-accent/20 transition-colors">
+                    <i data-lucide="check-circle-2" class="size-3"></i> Marcar como vendido
+                  </button>
+                  <button class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors">
+                    <i data-lucide="trash-2" class="size-3"></i> Eliminar
+                  </button>
+                </div>
+              </div>
+            </div>
+            <!-- Progress bar -->
+            <div class="px-5 py-3 bg-muted/30 border-t border-border flex items-center gap-3">
+              <i data-lucide="bar-chart-2" class="size-4 text-muted-foreground shrink-0"></i>
+              <div class="flex-1">
+                <div class="flex justify-between text-xs text-muted-foreground mb-1">
+                  <span>Rendimiento de la publicación</span>
+                  <span>148 / 200 visitas estimadas esta semana</span>
+                </div>
+                <div class="h-1.5 bg-border rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 74%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sold listing -->
+      <div class="dash-section mt-4">
+        <div class="dash-section-header">
+          <h3 class="dash-section-title">
+            <i data-lucide="archive" class="size-4 text-muted-foreground"></i>
+            Historial de Ventas
+          </h3>
+        </div>
+        <div class="dash-section-body">
+          <div class="border border-border rounded-2xl overflow-hidden opacity-60">
+            <div class="flex flex-col md:flex-row">
+              <div class="w-full md:w-44 h-32 bg-muted/40 flex items-center justify-center p-4 shrink-0">
+                <img src="assets/image/suv-white.png" alt="Hyundai Tucson" class="max-h-full object-contain" />
+              </div>
+              <div class="flex-1 p-5 flex items-center justify-between flex-wrap gap-4">
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="dash-badge">Vendido</span>
+                  </div>
+                  <h4 class="text-lg font-bold text-foreground">Hyundai Tucson GLS 2020</h4>
+                  <p class="text-sm text-muted-foreground mt-0.5">Vendido el 15 de mayo, 2026 · Precio final: S/. 81,000</p>
+                </div>
+                <button class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-muted text-muted-foreground hover:bg-border transition-colors">
+                  <i data-lucide="file-text" class="size-3"></i> Ver comprobante
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="assets/scripts/vehicles.js"></script>
+  <script src="assets/scripts/dashboard.js"></script>
+</body>
+</html>
